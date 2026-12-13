@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      BOT_TOKEN: test-token
+      CHANNEL_ID: test-channel
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e '.[dev]'
+
+      - name: Lint
+        run: >-
+          ruff check --select I
+          src/playlist_bot/config.py
+          src/playlist_bot/processing/runner.py
+          src/playlist_bot/providers/yandex.py
+          src/playlist_bot/providers/soundcloud.py
+          src/playlist_bot/providers/http.py
+          src/playlist_bot/db/session.py
+          src/playlist_bot/processing/queue.py
+          alembic/versions/003_add_query_indexes.py
+          alembic/versions/004_remove_redundant_track_index.py
+          alembic/versions/005_track_delivery_outcomes.py
+          alembic/versions/006_normalize_legacy_enum_labels.py
+          tests/test_enum_migration.py
+          tests/test_runner_rate_limit.py
+          tests/test_providers.py
+          tests/test_provider_fetching.py
+          tests/test_bot_reliability.py
+          tests/test_config.py
+          tests/test_launcher.py
+          scripts/launcher.py
+
+      - name: Test
+        run: pytest -q -m "not integration"

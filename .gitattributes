@@ -1,0 +1,4 @@
+# start.bat must keep Windows line endings or cmd.exe can misread its labels.
+*.bat text eol=crlf
+*.sh text eol=lf
+*.command text eol=lf

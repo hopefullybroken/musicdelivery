@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auicdeliferybot для Telegram</title>
+<meta name="claude:search" content="Landing page for a Telegram bot that moves playlists from Spotify, Yandex Music and SoundCloud into Telegram as audio files. Shows a phone mock-up of the bot's chat with live progress and audio tracks, how it works in three steps, features, supported link formats, song search and inline mode, and an FAQ. Sky-blue and white bands with an orange accent; Russian with an English switch.">
+<meta name="description" content="Отправь боту ссылку на плейлист из Spotify, Яндекс Музыки или SoundCloud, и он пришлёт треки аудиофайлами прямо в Telegram.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Unbounded:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0a1420);
+  --ink:light-dark(#0f1d30,#e9f1f9);
+  --muted:light-dark(#4c5d72,#a3b5c9);
+  --blue:light-dark(#1673c4,#4aa8f0);
+  --on-blue:light-dark(#ffffff,#06121f);
+  --hero-a:light-dark(#0f4c94,#0c2340);
+  --hero-b:light-dark(#2192e0,#16416e);
+  --soft:light-dark(#eef6fd,#0f1f33);
+  --soft-2:light-dark(#dcecfa,#163050);
+  --deep:light-dark(#0c2645,#0d1f36);
+  --deep-card:light-dark(#143a63,#16345a);
+  --deep-text:#b8cbe0;
+  --coral:#ff6f61;
+  --line:light-dark(#dce7f2,#1c3350);
+  --chat:light-dark(#e4edf6,#0e1c2b);
+  --in:light-dark(#ffffff,#182533);
+  --out:light-dark(#c9e2ff,#2b5278);
+  --link:light-dark(#1468b8,#7cc4ff);
+  --logo:#1673c4;
+  --logo-mark:#ff6f61;
+  --display:"Unbounded","Arial Black",system-ui,sans-serif;
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+img,svg{max-width:100%}
+a{color:inherit}
+code{font:500 14px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.08;margin:0;letter-spacing:-0.01em}
+h1{font-size:clamp(30px,4.3vw,48px)}
+h2{font-size:clamp(26px,3.4vw,40px)}
+h3{font-size:18px;line-height:1.25;font-weight:500}
+p{margin:0}
+.band{padding-block:clamp(48px,7vw,96px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin-inline:auto}
+.lead{font-size:clamp(17px,1.6vw,19px);color:var(--muted);max-width:60ch}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 24px;border-radius:999px;font-weight:600;font-size:16px;text-decoration:none;border:2px solid transparent;transition:transform .15s,background-color .15s,border-color .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+.btn.main{background:var(--blue);color:var(--on-blue);box-shadow:0 8px 20px -10px rgba(22,115,196,.8)}
+.btn.main:hover{background:light-dark(#1265ad,#5cb3f3)}
+.hero .btn.main,.final .btn.main{background:#fff;color:#0f4c94;box-shadow:0 12px 28px -12px rgba(5,20,40,.6)}
+.hero .btn.main:hover,.final .btn.main:hover{background:#eaf4fe}
+.btn.ghost{border-color:rgba(255,255,255,.55);color:#fff}
+.btn.ghost:hover{background:rgba(255,255,255,.1);border-color:#fff}
+.btn svg{width:20px;height:20px;flex:none}
+
+/* Navigation */
+header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);color:var(--ink);border-bottom:1px solid var(--line)}
+nav{display:flex;align-items:center;gap:20px;min-height:68px;padding-inline:max(5vw,16px);max-width:calc(1240px + 10vw);margin-inline:auto}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--display);font-weight:600;font-size:17px;margin-right:auto}
+.brand svg{width:34px;height:34px;flex:none}
+.brand span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:360px){nav{gap:12px}.brand{font-size:14px;gap:8px}.brand svg{width:30px;height:30px}}
+.links{display:flex;gap:22px}
+.links a{text-decoration:none;font-weight:500;font-size:15px;opacity:.85}
+.links a:hover{opacity:1;text-decoration:underline;text-underline-offset:4px}
+.lang{display:flex;border:2px solid currentColor;border-radius:999px;overflow:hidden}
+.lang button{all:unset;cursor:pointer;min-width:44px;min-height:36px;display:grid;place-items:center;font-weight:600;font-size:14px}
+.lang{border-color:var(--line)}
+.lang button{color:var(--muted)}
+.lang button[aria-pressed=true]{background:var(--blue);color:var(--on-blue)}
+nav .btn{min-height:44px;padding:0 18px;font-size:15px}
+@media(max-width:960px){.links{display:none}}
+@media(max-width:520px){nav .btn{display:none}}
+
+/* Hero */
+.hero{background:radial-gradient(120% 90% at 85% 110%,color-mix(in srgb,var(--hero-b) 70%,#7fd0ff) 0%,transparent 55%),linear-gradient(125deg,var(--hero-a) 0%,var(--hero-b) 100%);color:#fff;padding-top:clamp(32px,5vw,72px);padding-bottom:0;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,4vw,64px);align-items:end}
+.hero .copy{padding-bottom:clamp(40px,6vw,96px);display:grid;gap:22px;align-self:center}
+.hero .lead{color:#fff;opacity:.9}
+.services{display:flex;flex-wrap:wrap;gap:10px;padding:0;margin:0;list-style:none}
+.services li{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);color:#fff;padding:8px 14px;border-radius:999px}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.sp{background:#1db954}.ya{background:#ffcc00}.sc{background:#ff5500}
+.ctas{display:flex;flex-wrap:wrap;gap:12px}
+.hero .note{font-size:14px;opacity:.72}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero .copy{padding-bottom:8px}}
+
+/* Phone */
+.phone{justify-self:center;width:min(360px,100%);aspect-ratio:9/17.2;background:#0c1520;border-radius:44px 44px 0 0;padding:12px 12px 0;box-shadow:inset 0 0 0 2px #34475c,0 40px 80px -24px rgba(3,14,30,.7);position:relative}
+.phone::before{content:"";position:absolute;top:22px;left:50%;width:96px;height:24px;margin-left:-48px;background:#0c1520;border-radius:20px;z-index:2}
+.screen{height:100%;border-radius:34px 34px 0 0;overflow:hidden;background:var(--chat);display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:10px;padding:46px 14px 10px;background:var(--in);color:var(--ink);border-bottom:1px solid var(--line)}
+.bar svg{width:38px;height:38px;flex:none}
+.bar b{display:block;font-size:15px;line-height:1.2}
+.bar small{font-size:13px;color:var(--muted)}
+.feed{flex:1;display:flex;flex-direction:column;gap:8px;padding:12px 10px 0;font-size:13.5px;line-height:1.4;color:var(--ink)}
+.msg{max-width:88%;padding:8px 10px 6px;border-radius:14px;background:var(--in);box-shadow:0 1px 1px rgba(0,0,0,.08);animation:deal .45s ease-out both}
+.msg.out{align-self:flex-end;background:var(--out);border-bottom-right-radius:4px}
+.msg.in{border-bottom-left-radius:4px}
+.msg .t{display:block;text-align:right;font-size:11px;color:var(--muted);margin-top:2px}
+.msg .lnk{color:var(--link);text-decoration:underline;overflow-wrap:anywhere}
+.msg:nth-child(2){animation-delay:.35s}
+.msg:nth-child(3){animation-delay:.7s}
+.msg:nth-child(4){animation-delay:1s}
+.msg:nth-child(5){animation-delay:1.2s}
+.prog{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:-1px;color:var(--ink)}
+.audio{display:flex;align-items:center;gap:10px;min-width:220px}
+.audio .cover{width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;position:relative}
+.audio .cover svg{width:16px;height:16px;fill:#fff}
+.audio b{display:block;font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.audio span{font-size:12px;color:var(--muted)}
+@keyframes deal{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* How it works */
+.how .wrap{display:grid;gap:40px}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;position:relative}
+.steps::before{content:"";position:absolute;top:27px;left:28px;right:calc((100% - 48px) / 3 - 28px);height:3px;background:var(--soft-2)}
+.steps li{position:relative;display:grid;gap:12px;align-content:start}
+.node{width:56px;height:56px;border-radius:50%;background:var(--blue);color:var(--on-blue);display:grid;place-items:center;border:5px solid var(--bg)}
+.node svg{width:24px;height:24px}
+.steps li:last-child .node{background:var(--coral);color:#fff}
+.steps p{color:var(--muted)}
+@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}.steps::before{top:28px;bottom:28px;left:26px;right:auto;width:3px;height:auto}.steps li{grid-template-columns:56px minmax(0,1fr);column-gap:18px}.steps li>:not(.node){grid-column:2}.steps li .node{grid-row:1/span 2}}
+
+/* Features */
+.features{background:var(--deep);color:#eef5fc}
+.features .lead{color:var(--deep-text)}
+.features .wrap{display:grid;gap:44px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:dense;gap:40px 36px}
+.feat{display:grid;gap:10px;align-content:start}
+.feat svg{width:44px;height:44px;color:var(--coral)}
+.feat p{color:var(--deep-text)}
+.feat.big{grid-column:span 2;grid-row:span 2;align-content:center;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center;background:var(--deep-card);border-radius:24px;padding:28px}
+.feat.big .txt{display:grid;gap:10px}
+.list{background:light-dark(#081c34,#06101c);border-radius:16px;padding:16px 18px;font-size:14px;line-height:1.7;color:#e8f1fa}
+.list b{font-weight:600}
+.list .ok{color:#6fd6a0}.list .no{color:#ff8a7e}
+.list a{color:#7cc4ff}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.feat.big{grid-column:auto;grid-row:auto;grid-template-columns:minmax(0,1fr);padding:22px}}
+@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Links */
+.linkset .wrap{display:grid;gap:40px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.svc{display:grid;gap:14px;align-content:start;padding:22px;border-radius:20px;background:var(--soft);border:1px solid var(--line)}
+.svc h3{display:flex;align-items:center;gap:10px;font-size:20px}
+.svc ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.svc li{display:grid;gap:2px}
+.svc li span{font-size:14px;color:var(--muted)}
+.svc code{color:var(--ink)}
+.tip{display:flex;gap:14px;align-items:flex-start;padding:18px 20px;border-radius:16px;background:color-mix(in srgb,var(--coral) 9%,var(--bg));border:1px solid color-mix(in srgb,var(--coral) 30%,var(--bg));max-width:820px}
+.tip svg{width:24px;height:24px;flex:none;color:var(--coral);margin-top:2px}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+
+/* Search */
+.search{background:var(--soft);color:var(--ink)}
+.search .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
+.search .copy{display:grid;gap:22px}
+.search .lead{color:var(--muted)}
+.pairs{display:grid;gap:18px}
+.pair{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:start}
+.pair .ic{width:44px;height:44px;border-radius:12px;background:var(--blue);color:var(--on-blue);display:grid;place-items:center}
+.pair .ic svg{width:22px;height:22px}
+.pair p{color:var(--muted)}
+.inline{background:var(--chat);border-radius:24px;padding:16px;display:grid;gap:10px;box-shadow:0 30px 60px -30px rgba(12,38,69,.55);border:1px solid var(--line);color:var(--ink)}
+.results{background:var(--in);border-radius:16px;overflow:hidden}
+.res{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+.res:last-child{border-bottom:0}
+.num{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;background:var(--soft-2);color:var(--blue);font-weight:700;font-size:14px}
+.card{align-self:end;justify-self:end;max-width:88%;background:var(--out);border-radius:14px 14px 4px 14px;padding:10px 12px;font-size:14px;line-height:1.45}
+.kb{display:block;margin-top:8px;text-align:center;padding:8px;border-radius:10px;background:color-mix(in srgb,var(--ink) 10%,transparent);font-weight:600;font-size:13.5px}
+.res b{display:block;font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.res span{font-size:13px;color:var(--muted)}
+.input{display:flex;align-items:center;gap:10px;background:var(--in);border-radius:999px;padding:12px 18px;font-size:15px}
+.input .at{color:var(--link);font-weight:600}
+.caret{width:2px;height:18px;background:var(--coral);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.sample{font-size:13px;opacity:.75}
+@media(max-width:860px){.search .wrap{grid-template-columns:minmax(0,1fr)}}
+
+/* FAQ */
+.faq .wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,5vw,72px)}
+.faq h2{position:sticky;top:100px;align-self:start}
+.qs{display:grid}
+details{border-bottom:1px solid var(--line)}
+details:first-child{border-top:1px solid var(--line)}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:64px;padding:12px 0;font-weight:600;font-size:17px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:500 26px/1 var(--display);color:var(--coral);flex:none;transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{padding:0 0 20px;color:var(--muted);max-width:62ch}
+@media(max-width:860px){.faq .wrap{grid-template-columns:minmax(0,1fr)}.faq h2{position:static}}
+
+/* Final call */
+.final{background:radial-gradient(90% 120% at 100% 0%,color-mix(in srgb,var(--hero-b) 70%,#7fd0ff) 0%,transparent 60%),linear-gradient(125deg,var(--hero-a) 0%,var(--hero-b) 100%);color:#fff}
+.final .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px}
+.final p{font-size:18px;margin-top:10px;max-width:52ch}
+.final p{opacity:.9}
+footer{background:var(--deep);color:var(--deep-text);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;justify-content:space-between;align-items:center}
+footer .brand{color:#eef5fc;margin-right:0}
+footer p{max-width:70ch}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logo" viewBox="0 0 40 40">
+    <rect width="40" height="40" rx="12" style="fill:var(--logo)"/>
+    <path d="M17 11.5v13.2a4.6 4.6 0 1 1-2.6-4.1V13.8l11-2.8v10.7a4.6 4.6 0 1 1-2.6-4.1v-4.4z" fill="#fff"/>
+    <path d="M27 27.5l4.5 3.5M31.5 31l1-5.5" style="stroke:var(--logo-mark)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </symbol>
+  <symbol id="send" viewBox="0 0 24 24"><path d="M21 3 3 10.5l7 2.5 2.5 7z M10 13l11-10" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="note" viewBox="0 0 24 24"><path d="M9 18V6l11-2v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="16" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="stack" viewBox="0 0 48 48"><rect x="8" y="14" width="32" height="26" rx="5" fill="none" stroke="currentColor" stroke-width="3"/><path d="M13 9h22M18 4h12" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M21 21v11.5a3.2 3.2 0 1 1-2-3V21l10-2v9.5a3.2 3.2 0 1 1-2-3" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></symbol>
+  <symbol id="play" viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-width="3"/><path d="M20 16.5v15l12-7.5z" fill="currentColor"/></symbol>
+  <symbol id="gauge" viewBox="0 0 48 48"><path d="M6 32a18 18 0 0 1 36 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M24 32l9-10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="32" r="3.5" fill="currentColor"/><path d="M8 40h32" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+  <symbol id="queue" viewBox="0 0 48 48"><path d="M8 12h32M8 24h22M8 36h14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M34 30a7 7 0 1 1-2 5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M30 28l2 7 6-3" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="chart" viewBox="0 0 48 48"><path d="M8 40V8M8 40h32" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><rect x="14" y="26" width="6" height="10" rx="1.5" fill="currentColor"/><rect x="24" y="18" width="6" height="18" rx="1.5" fill="currentColor"/><rect x="34" y="12" width="6" height="24" rx="1.5" fill="currentColor"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="at" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16 8v5.5a2.5 2.5 0 0 0 5 0V12a9 9 0 1 0-3.6 7.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="tg" viewBox="0 0 24 24"><path d="M20.5 4.5 3.6 11.1c-.9.4-.9 1.6.1 1.9l4.1 1.3 1.6 5c.3.8 1.3 1 1.9.4l2.3-2.2 4.3 3.1c.7.5 1.6.1 1.8-.7l2.8-13.3c.2-1-.8-1.8-1.8-1.4zM9.6 14.1l8-6.2-6.4 7.1-.3 2.9z" fill="currentColor"/></symbol>
+</svg>
+
+<header>
+  <nav aria-label="Главное меню">
+    <a class="brand" href="#top"><svg aria-hidden="true"><use href="#logo"/></svg><span>auicdeliferybot</span></a>
+    <div class="links">
+      <a href="#how" data-i="nav.how">Как это работает</a>
+      <a href="#features" data-i="nav.features">Возможности</a>
+      <a href="#links" data-i="nav.links">Ссылки</a>
+      <a href="#search" data-i="nav.search">Поиск песен</a>
+      <a href="#faq" data-i="nav.faq">Вопросы</a>
+    </div>
+    <div class="lang" role="group" aria-label="Язык / Language">
+      <button type="button" id="lang-ru" data-lang="ru" aria-pressed="true">RU</button>
+      <button type="button" id="lang-en" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+    <a class="btn main bot-link" href="https://t.me/auicdeliferybot" data-i="nav.cta">Открыть бота</a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="band hero">
+    <div class="wrap">
+      <div class="copy">
+        <h1 data-i="hero.title">Плейлисты из Spotify, Яндекс Музыки и SoundCloud прямо в Telegram</h1>
+        <p class="lead" data-i="hero.lead">Отправь боту ссылку на плейлист. Он найдёт каждый трек и пришлёт его аудиофайлом в чат, с названием, исполнителем и обложкой. Без регистрации и сторонних приложений.</p>
+        <ul class="services" aria-label="Сервисы">
+          <li><span class="dot sp"></span>Spotify</li>
+          <li><span class="dot ya"></span><span data-i="svc.yandex">Яндекс Музыка</span></li>
+          <li><span class="dot sc"></span>SoundCloud</li>
+        </ul>
+        <div class="ctas">
+          <a class="btn main bot-link" href="https://t.me/auicdeliferybot"><svg aria-hidden="true"><use href="#tg"/></svg><span data-i="hero.cta">Открыть бота в Telegram</span></a>
+          <a class="btn ghost" href="#how" data-i="hero.second">Посмотреть, как это работает</a>
+        </div>
+        <p class="note" data-i="hero.note">Справа пример переписки с ботом: названия треков придуманы.</p>
+      </div>
+
+      <div class="phone" role="img" aria-label="Пример чата: пользователь отправляет ссылку на плейлист Spotify, бот показывает прогресс обработки и присылает аудиофайлы">
+        <div class="screen">
+          <div class="bar"><svg aria-hidden="true"><use href="#logo"/></svg><div><b>auicdeliferybot</b><small data-i="phone.status">бот</small></div></div>
+          <div class="feed">
+            <div class="msg out"><span class="lnk">https://open.spotify.com/playlist/4fVz7cKq2N…</span><span class="t">21:40 ✓✓</span></div>
+            <div class="msg in"><b>🎵 Обработка плейлиста</b><br><b>Вечерняя дорога</b><br><br><span class="prog">███████░░░</span> 75%<br>39 / 52<br><br>☑ Найдено: 37<br>⚠️ Не найдено: 2<br><br>🎵 Сейчас: <i>Северный ветер — Огни на трассе</i><span class="t">21:41</span></div>
+            <div class="msg in"><div class="audio"><span class="cover" style="background:linear-gradient(135deg,#ff8a7a,#ff5f6d)"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></span><div><b>Огни на трассе</b><span>Северный ветер · 3:41</span></div></div><span class="t">21:41</span></div>
+            <div class="msg in"><div class="audio"><span class="cover" style="background:linear-gradient(135deg,#4aa8f0,#0f4c94)"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></span><div><b>Тёплый асфальт</b><span>Лето в городе · 2:58</span></div></div><span class="t">21:41</span></div>
+            <div class="msg in"><div class="audio"><span class="cover" style="background:linear-gradient(135deg,#8fd3ff,#2192e0)"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></span><div><b>Последний поезд</b><span>Река · 4:12</span></div></div><span class="t">21:42</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band how" id="how">
+    <div class="wrap">
+      <div>
+        <h2 data-i="how.title">Три действия, и музыка у тебя в чате</h2>
+      </div>
+      <ol class="steps">
+        <li>
+          <span class="node"><svg aria-hidden="true"><use href="#copy"/></svg></span>
+          <h3 data-i="how.1.t">Скопируй ссылку</h3>
+          <p data-i="how.1.p">В Spotify, Яндекс Музыке или SoundCloud нажми «Поделиться» и «Скопировать ссылку» у плейлиста, альбома или трека.</p>
+        </li>
+        <li>
+          <span class="node"><svg aria-hidden="true"><use href="#send"/></svg></span>
+          <h3 data-i="how.2.t">Отправь её боту</h3>
+          <p data-i="how.2.p">Бот сразу ответит, прочитает плейлист и покажет его название, автора и число треков.</p>
+        </li>
+        <li>
+          <span class="node"><svg aria-hidden="true"><use href="#note"/></svg></span>
+          <h3 data-i="how.3.t">Получи треки</h3>
+          <p data-i="how.3.p">Аудиофайлы приходят в чат по мере обработки. В конце бот пришлёт сводку и полный список треков.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="band features" id="features">
+    <div class="wrap">
+      <div style="display:grid;gap:16px">
+        <h2 data-i="feat.title">Что умеет бот</h2>
+        <p class="lead" data-i="feat.lead">Всё происходит в одном чате: ни сайтов, ни загрузок, ни входа в аккаунты.</p>
+      </div>
+      <div class="grid">
+        <div class="feat">
+          <svg aria-hidden="true"><use href="#stack"/></svg>
+          <h3 data-i="f.1.t">Плейлисты целиком</h3>
+          <p data-i="f.1.p">Плейлисты, альбомы, популярные треки исполнителя и отдельные песни. Длинные плейлисты бот обрежет до допустимого размера и предупредит об этом.</p>
+        </div>
+        <div class="feat">
+          <svg aria-hidden="true"><use href="#play"/></svg>
+          <h3 data-i="f.2.t">Аудио прямо в чат</h3>
+          <p data-i="f.2.p">Каждый найденный трек приходит файлом с названием, исполнителем и обложкой. Слушай во встроенном плеере Telegram или сохрани.</p>
+        </div>
+        <div class="feat">
+          <svg aria-hidden="true"><use href="#gauge"/></svg>
+          <h3 data-i="f.3.t">Прогресс в реальном времени</h3>
+          <p data-i="f.3.p">Одно сообщение обновляется по ходу работы: сколько треков обработано, сколько найдено и какой ищется сейчас.</p>
+        </div>
+        <div class="feat big">
+          <div class="txt">
+            <svg aria-hidden="true"><use href="#chart"/></svg>
+            <h3 data-i="f.4.t">Честный итог</h3>
+            <p data-i="f.4.p">Когда всё готово, бот присылает сводку и список всех треков: что нашлось, что нет, со ссылкой на каждое найденное видео. Ничего не теряется молча.</p>
+          </div>
+          <div class="list" aria-label="Пример итогового списка">
+            <b>📄 Список треков — Вечерняя дорога</b><br>
+            <b>1.</b> <span class="ok">✅</span> <b>Северный ветер</b> — Огни на трассе<br>
+            <b>2.</b> <span class="ok">✅</span> <b>Лето в городе</b> — Тёплый асфальт<br>
+            <b>3.</b> <span class="no">❌</span> <b>Неизвестный артист</b> — Демо 2019<br>
+            <b>4.</b> <span class="ok">✅</span> <b>Река</b> — Последний поезд
+          </div>
+        </div>
+        <div class="feat">
+          <svg aria-hidden="true"><use href="#queue"/></svg>
+          <h3 data-i="f.5.t">Очередь без потерь</h3>
+          <p data-i="f.5.p">Можно обрабатывать до трёх плейлистов одновременно. Если бот перезапустится, работа продолжится с того места, где остановилась.</p>
+        </div>
+        <div class="feat">
+          <svg aria-hidden="true"><use href="#chart"/></svg>
+          <h3 data-i="f.6.t">История и статистика</h3>
+          <p data-i="f.6.p">Кнопки «Мои плейлисты» и «Моя статистика» показывают, что ты уже перенёс и сколько треков нашлось.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band linkset" id="links">
+    <div class="wrap">
+      <div style="display:grid;gap:16px">
+        <h2 data-i="links.title">Какие ссылки понимает бот</h2>
+        <p class="lead" data-i="links.lead">Обычные ссылки из кнопки «Поделиться», полные и короткие. Лишние знаки в конце ссылки бот уберёт сам.</p>
+      </div>
+      <div class="cols">
+        <div class="svc" style="--c:#1db954">
+          <h3><span class="dot sp"></span>Spotify</h3>
+          <ul>
+            <li><code>open.spotify.com/playlist/…</code><span data-i="l.playlist">плейлист</span></li>
+            <li><code>open.spotify.com/album/…</code><span data-i="l.album">альбом</span></li>
+            <li><code>open.spotify.com/artist/…</code><span data-i="l.artist">популярные треки исполнителя</span></li>
+            <li><code>open.spotify.com/track/…</code><span data-i="l.track">один трек</span></li>
+            <li><code>spotify.link/…</code><span data-i="l.short">короткая ссылка</span></li>
+          </ul>
+        </div>
+        <div class="svc" style="--c:#ffcc00">
+          <h3><span class="dot ya"></span><span data-i="svc.yandex">Яндекс Музыка</span></h3>
+          <ul>
+            <li><code>music.yandex.ru/users/…/playlists/…</code><span data-i="l.playlist">плейлист</span></li>
+            <li><code>music.yandex.ru/playlists/…</code><span data-i="l.shared">плейлист по ссылке «Поделиться»</span></li>
+            <li><code>music.yandex.ru/album/…</code><span data-i="l.album">альбом</span></li>
+            <li><code>music.yandex.ru/artist/…</code><span data-i="l.artist">популярные треки исполнителя</span></li>
+            <li><code>music.yandex.ru/track/…</code><span data-i="l.track">один трек</span></li>
+          </ul>
+        </div>
+        <div class="svc" style="--c:#ff5500">
+          <h3><span class="dot sc"></span>SoundCloud</h3>
+          <ul>
+            <li><code>soundcloud.com/…/sets/…</code><span data-i="l.playlist">плейлист</span></li>
+            <li><code>soundcloud.com/…/…</code><span data-i="l.track">один трек</span></li>
+            <li><code>on.soundcloud.com/…</code><span data-i="l.short">короткая ссылка</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="tip"><svg aria-hidden="true"><use href="#lock"/></svg><p data-i="links.tip">Плейлист должен быть открыт для всех. Приватный плейлист бот не увидит: сделай его публичным или поделись ссылкой из приложения.</p></div>
+    </div>
+  </section>
+
+  <section class="band search" id="search">
+    <div class="wrap">
+      <div class="copy">
+        <h2 data-i="search.title">Нужна одна песня? Просто напиши название</h2>
+        <div class="pairs">
+          <div class="pair"><span class="ic"><svg aria-hidden="true"><use href="#search"/></svg></span><div><h3 data-i="search.1.t">В чате с ботом</h3><p data-i="search.1.p">Напиши исполнителя и название, выбери вариант из списка, и бот пришлёт аудиофайл.</p></div></div>
+          <div class="pair"><span class="ic"><svg aria-hidden="true"><use href="#at"/></svg></span><div><h3 data-i="search.2.t">В любом другом чате</h3><p data-i="search.2.p">Набери <b>@auicdeliferybot</b> и название песни прямо в поле сообщения и выбери трек. В чат уйдёт карточка песни с кнопкой «Скачать MP3», а аудиофайл бот пришлёт тебе в личные сообщения.</p></div></div>
+        </div>
+      </div>
+      <div class="inline" role="img" aria-label="Пример инлайн-режима: в поле сообщения набрано @auicdeliferybot огни на трассе, над ним список из трёх найденных песен и карточка выбранной песни с кнопкой «Скачать MP3»">
+        <div class="card"><b>🎵 Северный ветер — Огни на трассе</b><br><i>🎤 Северный ветер</i><br><br><i>👇 Нажми кнопку ниже, чтобы скачать MP3:</i><span class="kb">⬇️ Скачать MP3 🎵</span></div>
+        <div class="results">
+          <div class="res"><span class="num">1</span><div><b>Северный ветер — Огни на трассе</b><span>🎤 Северный ветер</span></div></div>
+          <div class="res"><span class="num">2</span><div><b>Северный ветер — Огни на трассе (live)</b><span>🎤 Северный ветер Live</span></div></div>
+          <div class="res"><span class="num">3</span><div><b>Огни на трассе (remix)</b><span>🎤 Река</span></div></div>
+        </div>
+        <div class="input"><span class="at">@auicdeliferybot</span><span>огни на трассе</span><span class="caret"></span></div>
+        <p class="sample" data-i="search.sample">Пример: исполнители и треки придуманы.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band faq" id="faq">
+    <div class="wrap">
+      <h2 data-i="faq.title">Частые вопросы</h2>
+      <div class="qs" id="qs">
+        <details><summary data-i="q.1">Нужен ли аккаунт Spotify, Яндекса или SoundCloud?</summary><p data-i="a.1">Нет. Достаточно ссылки на открытый плейлист, альбом или трек. Бот не просит логины и пароли.</p></details>
+        <details><summary data-i="q.2">Почему некоторые треки не нашлись?</summary><p data-i="a.2">Бот ищет каждую песню по названию и исполнителю и берёт только уверенные совпадения, чтобы не прислать не ту песню. Ненайденные треки отмечены в итоговом списке, их можно поискать по названию.</p></details>
+        <details><summary data-i="q.3">Сколько плейлистов можно отправить сразу?</summary><p data-i="a.3">До трёх одновременно. Когда один из них закончится, можно отправить следующий. Если бот занят, плейлист встанет в очередь, и бот покажет, сколько перед тобой.</p></details>
+        <details><summary data-i="q.4">Сколько ждать?</summary><p data-i="a.4">Зависит от длины плейлиста и загрузки бота. Прогресс всё время виден в чате, а треки приходят по мере готовности, не дожидаясь конца.</p></details>
+        <details><summary data-i="q.5">Что делать, если бот не отвечает на ссылку?</summary><p data-i="a.5">Проверь, что ссылка ведёт на плейлист, альбом, исполнителя или трек и что плейлист открыт для всех. Если бот не узнал ссылку, он ответит списком подходящих форматов.</p></details>
+        <details data-only="en" hidden><summary>Which language does the bot speak?</summary><p>Russian. All buttons and messages are in Russian, but links and song names work in any language.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="band final">
+    <div class="wrap">
+      <div>
+        <h2 data-i="final.title">Перенеси первый плейлист</h2>
+        <p data-i="final.p">Открой бота, нажми «Старт» и отправь ссылку. Остальное он сделает сам.</p>
+      </div>
+      <a class="btn main bot-link" href="https://t.me/auicdeliferybot"><svg aria-hidden="true"><use href="#tg"/></svg><span data-i="final.cta">Открыть @auicdeliferybot</span></a>
+    </div>
+  </section>
+</main>
+
+<footer class="band" style="padding-block:32px">
+  <div class="wrap">
+    <a class="brand" href="#top"><svg aria-hidden="true"><use href="#logo"/></svg><span>auicdeliferybot</span></a>
+    <p data-i="footer.p">Независимый бот для Telegram. Не связан со Spotify, Яндекс Музыкой и SoundCloud; их названия принадлежат владельцам.</p>
+  </div>
+</footer>
+
+<script>
+{
+  const EN = {
+    "nav.how": "How it works",
+    "nav.features": "Features",
+    "nav.links": "Links",
+    "nav.search": "Song search",
+    "nav.faq": "FAQ",
+    "nav.cta": "Open the bot",
+    "hero.title": "Playlists from Spotify, Yandex Music and SoundCloud, right in Telegram",
+    "hero.lead": "Send the bot a playlist link. It finds every track and sends it to the chat as an audio file, with title, artist and cover art. No sign-up, no extra apps.",
+    "svc.yandex": "Yandex Music",
+    "hero.cta": "Open the bot in Telegram",
+    "hero.second": "See how it works",
+    "hero.note": "On the right: a sample chat with the bot (the bot speaks Russian; track names are made up).",
+    "phone.status": "bot",
+    "how.title": "Three steps to music in your chat",
+    "how.1.t": "Copy the link",
+    "how.1.p": "In Spotify, Yandex Music or SoundCloud, tap Share and Copy link on a playlist, album or track.",
+    "how.2.t": "Send it to the bot",
+    "how.2.p": "The bot replies right away, reads the playlist and shows its title, author and number of tracks.",
+    "how.3.t": "Get your tracks",
+    "how.3.p": "Audio files arrive in the chat as they are processed. At the end the bot sends a summary and the full track list.",
+    "feat.title": "What the bot can do",
+    "feat.lead": "Everything happens in one chat: no websites, no downloads, no logging in.",
+    "f.1.t": "Whole playlists",
+    "f.1.p": "Playlists, albums, an artist's popular tracks and single songs. Very long playlists are trimmed to the allowed size, and the bot tells you so.",
+    "f.2.t": "Audio right in the chat",
+    "f.2.p": "Every track found arrives as a file with title, artist and cover art. Play it in Telegram's built-in player or save it.",
+    "f.3.t": "Live progress",
+    "f.3.p": "One message updates as the work goes on: how many tracks are done, how many were found and which one is being searched now.",
+    "f.4.t": "An honest summary",
+    "f.4.p": "When it's done, the bot sends a summary and a list of every track: what was found and what wasn't, with a link to each video it matched. Nothing goes missing silently.",
+    "f.5.t": "A queue that keeps your place",
+    "f.5.p": "Up to three playlists can be processed at once. If the bot restarts, the work continues from where it stopped.",
+    "f.6.t": "History and stats",
+    "f.6.p": "The My playlists and My stats buttons show what you've moved and how many tracks were found.",
+    "links.title": "Links the bot understands",
+    "links.lead": "The usual links from the Share button, full or short. The bot strips stray characters at the end by itself.",
+    "l.playlist": "playlist",
+    "l.album": "album",
+    "l.artist": "artist's popular tracks",
+    "l.track": "single track",
+    "l.short": "short link",
+    "l.shared": "playlist shared via Share",
+    "links.tip": "The playlist must be public. The bot can't see private playlists: make it public or share the link from the app.",
+    "search.title": "Need one song? Just type its name",
+    "search.1.t": "In the chat with the bot",
+    "search.1.p": "Type the artist and title, pick a result from the list, and the bot sends the audio file.",
+    "search.2.t": "In any other chat",
+    "search.2.p": "Type <b>@auicdeliferybot</b> and a song name right in the message field and pick a track. The chat gets a song card with a Download MP3 button, and the bot sends the audio file to your private chat with it.",
+    "search.sample": "Sample: artists and tracks are made up.",
+    "faq.title": "Questions",
+    "q.1": "Do I need a Spotify, Yandex or SoundCloud account?",
+    "a.1": "No. A link to a public playlist, album or track is enough. The bot never asks for logins or passwords.",
+    "q.2": "Why weren't some tracks found?",
+    "a.2": "The bot searches for each song by title and artist and only takes confident matches, so it doesn't send you the wrong song. Tracks it couldn't find are marked in the final list, and you can search for them by name.",
+    "q.3": "How many playlists can I send at once?",
+    "a.3": "Up to three at a time. When one finishes, you can send the next. If the bot is busy, your playlist waits in a queue and the bot shows how many are ahead of you.",
+    "q.4": "How long does it take?",
+    "a.4": "It depends on the playlist length and how busy the bot is. Progress is visible in the chat the whole time, and tracks arrive as soon as they're ready.",
+    "q.5": "What if the bot doesn't react to my link?",
+    "a.5": "Check that the link points to a playlist, album, artist or track and that the playlist is public. If the bot doesn't recognise a link, it replies with the formats it accepts.",
+    "final.title": "Move your first playlist",
+    "final.p": "Open the bot, tap Start and send a link. It does the rest.",
+    "final.cta": "Open @auicdeliferybot",
+    "footer.p": "An independent Telegram bot. Not affiliated with Spotify, Yandex Music or SoundCloud; their names belong to their owners."
+  };
+
+  const nodes = [...document.querySelectorAll("[data-i]")];
+  const RU = new Map(nodes.map(n => [n, n.innerHTML]));
+  const buttons = [...document.querySelectorAll(".lang button")];
+  const enOnly = [...document.querySelectorAll("[data-only=en]")];
+
+  const apply = lang => {
+    document.documentElement.lang = lang;
+    for (const n of nodes) {
+      const key = n.dataset.i;
+      n.innerHTML = lang === "en" && EN[key] ? EN[key] : RU.get(n);
+    }
+    for (const d of enOnly) d.hidden = lang !== "en";
+    for (const b of buttons) b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
+  };
+
+  const saved = (() => { try { return localStorage.getItem("site-lang"); } catch { return null; } })();
+  const browserRu = /^(ru|uk|be|kk)/i.test(navigator.language || "");
+  const initial = saved === "ru" || saved === "en" ? saved : (browserRu ? "ru" : "en");
+  if (initial !== "ru") apply(initial);
+
+  for (const b of buttons) {
+    b.addEventListener("click", () => {
+      apply(b.dataset.lang);
+      try { localStorage.setItem("site-lang", b.dataset.lang); } catch {}
+    });
+  }
+}
+</script>
+</body>
+</html>

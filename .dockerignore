@@ -1,0 +1,13 @@
+.env
+.git
+.gitignore
+.pytest_cache
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.Python
+data/
+*.db
+*.sqlite3
+*.log
