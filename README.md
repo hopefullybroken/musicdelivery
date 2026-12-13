@@ -15,6 +15,11 @@ Playlist Bot turns public playlist links into Telegram-ready music deliveries. I
 
 The bot is designed for concurrent users and can run locally with SQLite or scale with PostgreSQL, Redis, and Celery.
 
+## Website
+
+- Live landing page: https://hopefullybroken.github.io/Auicdeliferybot-website/
+- Website source: https://github.com/hopefullybroken/Auicdeliferybot-website
+
 ## Features
 
 - Import playlists from Spotify, Yandex Music, and SoundCloud
